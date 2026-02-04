@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkedIn Connection Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+        
+        .controls {
+            padding: 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .search-box, .category-filter {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        input, select, button {
+            padding: 12px 20px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .add-btn {
+            background: #28a745;
+            padding: 12px 30px;
+        }
+        
+        .add-btn:hover {
+            background: #218838;
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            opacity: 0.9;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 20px;
+        }
+        
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        th, td {
+            padding: 15px;
+            text-align: left;
+        }
+        
+        th {
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85em;
+            letter-spacing: 0.5px;
+        }
+        
+        tbody tr {
+            border-bottom: 1px solid #e9ecef;
+            transition: all 0.3s;
+        }
+        
+        tbody tr:hover {
+            background: #f8f9fa;
+            transform: scale(1.01);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .category-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .category-colleague { background: #d1ecf1; color: #0c5460; }
+        .category-client { background: #d4edda; color: #155724; }
+        .category-recruiter { background: #fff3cd; color: #856404; }
+        .category-student { background: #cce5ff; color: #004085; }
+        .category-educator { background: #e2e3e5; color: #383d41; }
+        .category-entrepreneur { background: #f8d7da; color: #721c24; }
+        .category-other { background: #e7e7e7; color: #6c757d; }
+        
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .delete-btn {
+            background: #dc3545;
+            padding: 6px 12px;
+            font-size: 0.85em;
+        }
+        
+        .delete-btn:hover {
+            background: #c82333;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .modal-content h2 {
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .form-group input {
+            width: 100%;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 30px;
+        }
+        
+        .cancel-btn {
+            background: #6c757d;
+        }
+        
+        .cancel-btn:hover {
+            background: #5a6268;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+        
+        .empty-state-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+            }
+            
+            .search-box, .category-filter {
+                width: 100%;
+            }
+            
+            table {
+                font-size: 0.9em;
+            }
+            
+            th, td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔗 LinkedIn Connection Tracker</h1>
+            <p class="subtitle">AI-Powered Connection Management</p>
+        </header>
+        
+        <div class="controls">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="🔍 Search by name, title, or company...">
+            </div>
+            <div class="category-filter">
+                <select id="categoryFilter">
+                    <option value="">All Categories</option>
+                    <option value="Colleague">Colleague</option>
+                    <option value="Client">Client</option>
+                    <option value="Recruiter">Recruiter</option>
+                    <option value="Student">Student</option>
+                    <option value="Educator">Educator</option>
+                    <option value="Entrepreneur">Entrepreneur</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <button class="add-btn" onclick="openModal()">+ Add Connection</button>
+        </div>
+        
+        <div class="content">
+            <div class="stats" id="stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalCount">0</div>
+                    <div class="stat-label">Total Connections</div>
+                </div>
+            </div>
+            
+            <div id="tableContainer">
+                <div class="loading">Loading connections...</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="addModal">
+        <div class="modal-content">
+            <h2>Add New Connection</h2>
+            <form id="addForm">
+                <div class="form-group">
+                    <label for="name">Name *</label>
+                    <input type="text" id="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="title">Job Title</label>
+                    <input type="text" id="title">
+                </div>
+                <div class="form-group">
+                    <label for="company">Company</label>
+                    <input type="text" id="company">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="cancel-btn" onclick="closeModal()">Cancel</button>
+                    <button type="submit">Add Connection</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        let connections = [];
+        
+        // Load connections on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadConnections();
+            
+            // Add event listeners
+            document.getElementById('searchInput').addEventListener('input', filterConnections);
+            document.getElementById('categoryFilter').addEventListener('change', filterConnections);
+            document.getElementById('addForm').addEventListener('submit', handleAddConnection);
+        });
+        
+        async function loadConnections() {
+            try {
+                const response = await fetch('/api/connections');
+                connections = await response.json();
+                renderConnections(connections);
+                updateStats(connections);
+            } catch (error) {
+                console.error('Error loading connections:', error);
+                showError('Failed to load connections');
+            }
+        }
+        
+        function renderConnections(data) {
+            const container = document.getElementById('tableContainer');
+            
+            if (data.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <h2>No Connections Found</h2>
+                        <p>Add your first LinkedIn connection to get started!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const table = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Title</th>
+                            <th>Company</th>
+                            <th>Category</th>
+                            <th>Connected</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${data.map(conn => `
+                            <tr>
+                                <td><strong>${conn.name}</strong></td>
+                                <td>${conn.title || '-'}</td>
+                                <td>${conn.company || '-'}</td>
+                                <td>
+                                    <span class="category-badge category-${conn.category.toLowerCase()}">
+                                        ${conn.category}
+                                    </span>
+                                </td>
+                                <td>${new Date(conn.connected_at).toLocaleDateString()}</td>
+                                <td class="actions">
+                                    <button class="delete-btn" onclick="deleteConnection(${conn.id})">
+                                        Delete
+                                    </button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            
+            container.innerHTML = table;
+        }
+        
+        function updateStats(data) {
+            document.getElementById('totalCount').textContent = data.length;
+        }
+        
+        function filterConnections() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const category = document.getElementById('categoryFilter').value;
+            
+            let filtered = connections;
+            
+            if (search) {
+                filtered = filtered.filter(conn => 
+                    conn.name.toLowerCase().includes(search) ||
+                    (conn.title && conn.title.toLowerCase().includes(search)) ||
+                    (conn.company && conn.company.toLowerCase().includes(search))
+                );
+            }
+            
+            if (category) {
+                filtered = filtered.filter(conn => conn.category === category);
+            }
+            
+            renderConnections(filtered);
+            updateStats(filtered);
+        }
+        
+        function openModal() {
+            document.getElementById('addModal').classList.add('active');
+        }
+        
+        function closeModal() {
+            document.getElementById('addModal').classList.remove('active');
+            document.getElementById('addForm').reset();
+        }
+        
+        async function handleAddConnection(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('name').value;
+            const title = document.getElementById('title').value;
+            const company = document.getElementById('company').value;
+            
+            try {
+                const response = await fetch('/api/connections', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, title, company })
+                });
+                
+                if (response.ok) {
+                    closeModal();
+                    await loadConnections();
+                    alert('Connection added successfully!');
+                } else {
+                    throw new Error('Failed to add connection');
+                }
+            } catch (error) {
+                console.error('Error adding connection:', error);
+                alert('Failed to add connection. Please try again.');
+            }
+        }
+        
+        async function deleteConnection(id) {
+            if (!confirm('Are you sure you want to delete this connection?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/connections/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    await loadConnections();
+                    alert('Connection deleted successfully!');
+                } else {
+                    throw new Error('Failed to delete connection');
+                }
+            } catch (error) {
+                console.error('Error deleting connection:', error);
+                alert('Failed to delete connection. Please try again.');
+            }
+        }
+        
+        function showError(message) {
+            document.getElementById('tableContainer').innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-state-icon">⚠️</div>
+                    <h2>Error</h2>
+                    <p>${message}</p>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

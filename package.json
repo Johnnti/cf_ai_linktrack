@@ -1,0 +1,20 @@
+{
+  "name": "cf-ai-linktrack",
+  "version": "1.0.0",
+  "description": "AI-powered LinkedIn connection tracker on Cloudflare",
+  "main": "src/index.ts",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "cf-typegen": "wrangler types"
+  },
+  "keywords": ["cloudflare", "workers", "linkedin", "ai"],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20240909.0",
+    "typescript": "^5.3.3",
+    "wrangler": "^3.72.0"
+  },
+  "dependencies": {}
+}
